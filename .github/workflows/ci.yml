@@ -31,6 +31,22 @@ jobs:
       - name: Lint with ruff
         run: .venv/bin/ruff check --config pyproject.toml packages/ tests/ artifacts/poppy-agent/backend/
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: artifacts/poppy-agent/frontend/pnpm-lock.yaml
+
+      - name: Build React frontend for backend SPA test
+        working-directory: artifacts/poppy-agent/frontend
+        run: |
+          pnpm install --ignore-workspace --frozen-lockfile
+          pnpm run build
+
       - name: Run pytest (SDK, mock company, conformance, web backend)
         run: .venv/bin/pytest -v
 
