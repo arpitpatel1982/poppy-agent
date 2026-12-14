@@ -1,0 +1,42 @@
+[project]
+name = "poppy-agent-workspace"
+version = "0.1.0"
+description = "Open-source Personal Agent implementing Personal Agent Protocol (Poppy v1.0)"
+license = { text = "AGPL-3.0-or-later" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.28.0",
+    "pydantic>=2.10.0",
+    "PyJWT[crypto]>=2.10.0",
+    "cryptography>=44.0.0",
+    "click>=8.1.7",
+    "rich>=13.9.0",
+    "python-multipart>=0.0.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = [
+    "packages/poppy-sdk/tests",
+    "packages/poppy-mock-company/tests",
+    "tests/conformance",
+    "artifacts/poppy-agent/backend/tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]

@@ -1,0 +1,63 @@
+"""Poppy v1.0 Protocol Extensions (Operations, Disclosures, UCP)."""
+
+from poppy_sdk.extensions.disclosures import (
+    DISCLOSURES_EXTENSION_NAME,
+    DISCLOSURES_EXTENSION_VERSION,
+    extract_disclosures,
+    format_disclosures,
+)
+from poppy_sdk.extensions.operations import (
+    MCP_APPROVAL_META_KEY,
+    OPERATIONS_EXTENSION_NAME,
+    OPERATIONS_EXTENSION_VERSION,
+    OperationsClient,
+    build_agent_approval,
+    build_conversation_approval_extension,
+    build_decline_payload,
+    build_mcp_approval_meta,
+    build_user_approval,
+    check_operation_expired,
+    format_poppy_approval_header,
+    parse_api_decline,
+    parse_api_operation,
+    parse_conversation_decline,
+    parse_conversation_operation,
+    parse_mcp_decline,
+    parse_mcp_operation,
+    parse_poppy_approval_header,
+    parse_web_operation_header,
+)
+from poppy_sdk.extensions.ucp import (
+    UCP_EXTENSION_NAME,
+    UCP_EXTENSION_VERSION,
+    UCPClient,
+)
+
+__all__ = [
+    "DISCLOSURES_EXTENSION_NAME",
+    "DISCLOSURES_EXTENSION_VERSION",
+    "MCP_APPROVAL_META_KEY",
+    "OPERATIONS_EXTENSION_NAME",
+    "OPERATIONS_EXTENSION_VERSION",
+    "OperationsClient",
+    "UCPClient",
+    "UCP_EXTENSION_NAME",
+    "UCP_EXTENSION_VERSION",
+    "build_agent_approval",
+    "build_conversation_approval_extension",
+    "build_decline_payload",
+    "build_mcp_approval_meta",
+    "build_user_approval",
+    "check_operation_expired",
+    "extract_disclosures",
+    "format_disclosures",
+    "format_poppy_approval_header",
+    "parse_api_decline",
+    "parse_api_operation",
+    "parse_conversation_decline",
+    "parse_conversation_operation",
+    "parse_mcp_decline",
+    "parse_mcp_operation",
+    "parse_poppy_approval_header",
+    "parse_web_operation_header",
+]
