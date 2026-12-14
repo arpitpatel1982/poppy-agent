@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python:
+    name: Python SDK, Mock Company, Conformance & Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Install packages and dev dependencies
+        run: |
+          uv venv .venv --python 3.13
+          uv pip install --python .venv/bin/python \
+            -e packages/poppy-sdk \
+            -e packages/poppy-mock-company \
+            -e artifacts/poppy-agent/backend \
+            pytest pytest-asyncio ruff
+
+      - name: Lint with ruff
+        run: .venv/bin/ruff check packages/ tests/ artifacts/poppy-agent/backend/
+
+      - name: Run pytest (SDK, mock company, conformance, web backend)
+        run: .venv/bin/pytest -v
+
+      - name: Verify poppy CLI
+        run: .venv/bin/poppy --help
+
+  frontend:
+    name: React Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: artifacts/poppy-agent/frontend/pnpm-lock.yaml
+
+      - name: Install and build frontend
+        working-directory: artifacts/poppy-agent/frontend
+        run: |
+          pnpm install --ignore-workspace --frozen-lockfile
+          pnpm run build
