@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
+
 from poppy_sdk.discovery import (
     DiscoveryClient,
     format_poppy_extensions_header,

@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import jwt
 import pytest
+
 from poppy_sdk.crypto import KeyPair
 from poppy_sdk.models import (
     DiscoveredCompany,

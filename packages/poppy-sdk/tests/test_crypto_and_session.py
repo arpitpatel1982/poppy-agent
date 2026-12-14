@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 import jwt
 import pytest
+
 from poppy_sdk.crypto import (
     KeyPair,
     compute_ath,

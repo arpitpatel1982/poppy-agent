@@ -12,6 +12,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import FastAPI
+
 from poppy_mock_company import MockCompanyState, create_mock_company_app
 from poppy_mock_company.session import (
     compute_ath,

@@ -6,6 +6,7 @@ import json
 
 import httpx
 import pytest
+
 from poppy_sdk.crypto import KeyPair
 from poppy_sdk.extensions.operations import (
     MCP_APPROVAL_META_KEY,

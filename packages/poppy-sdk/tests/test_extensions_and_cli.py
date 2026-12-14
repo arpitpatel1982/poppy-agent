@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 import httpx
 import pytest
 from click.testing import CliRunner
+
 from poppy_sdk.cli import main as cli_main
 from poppy_sdk.crypto import KeyPair
 from poppy_sdk.extensions.disclosures import extract_disclosures, format_disclosures
