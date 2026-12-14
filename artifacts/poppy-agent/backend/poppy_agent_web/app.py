@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .llm import get_openai_config, is_openai_configured
 from .orchestrator import ORCHESTRATOR_LABEL, PoppyOrchestrator
 from .protocol import POPPY_SDK_AVAILABLE, DependencyUnavailableError
 from .state import AgentRuntimeState, ChatMessage
@@ -140,10 +141,13 @@ def create_app(frontend_dist: Path | None = None) -> FastAPI:
     # --- Health ---
     @app.get("/api/health")
     async def health() -> dict[str, Any]:
+        _, _, model_name = get_openai_config()
+        openai_ready = is_openai_configured()
         return {
             "status": "ok" if (POPPY_SDK_AVAILABLE and mock_mounted) else "degraded",
             "protocol_version": "1.0",
-            "orchestrator_mode": "rule_based_demo",
+            "orchestrator_mode": "openai" if openai_ready else "rule_based_demo",
+            "llm_model": model_name if openai_ready else None,
             "poppy_sdk_installed": POPPY_SDK_AVAILABLE,
             "poppy_mock_company_installed": mock_mounted,
             "companies_discovered": len(state.companies),

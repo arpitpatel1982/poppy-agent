@@ -15,6 +15,7 @@ from urllib.parse import urlencode, urlparse
 import httpx
 from fastapi import FastAPI
 
+from .llm import OpenAIChatRunner, is_openai_configured
 from .protocol import (
     DependencyUnavailableError,
     Operation,
@@ -827,7 +828,7 @@ class PoppyOrchestrator:
         return {"operation": op_rec.model_dump(), "message": msg.model_dump()}
 
     async def handle_chat_message(self, user_text: str, origin: str) -> list[ChatMessage]:
-        """Deterministic rule-based demo router exercising real Poppy v1.0 endpoints (no LLM)."""
+        """Route chat through OpenAI tool-calling when OPENAI_API_KEY is configured, else deterministic rule-based demo."""
         require_poppy_sdk()
         user_msg = ChatMessage(
             role="user",
@@ -836,6 +837,9 @@ class PoppyOrchestrator:
             text=user_text,
         )
         self.state.chat_history.append(user_msg)
+        if is_openai_configured():
+            runner = OpenAIChatRunner(self)
+            return await runner.run_turn(user_text, origin)
         lower = user_text.lower()
 
         company = await self.ensure_manzanita(origin)

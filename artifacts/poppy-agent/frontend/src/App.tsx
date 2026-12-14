@@ -158,10 +158,12 @@ export default function App() {
           <div className="rounded-xl bg-slate-900/80 p-3 text-[11px] text-slate-400">
             <div className="flex items-center gap-1.5 font-medium text-slate-200">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              Manzanita Supply Live
+              {health?.orchestrator_mode === 'openai'
+                ? `OpenAI ${health.llm_model || 'gpt-6.1-sol'}`
+                : 'Rule-Based Demo'}
             </div>
             <div className="mt-1 font-mono text-[10px] text-slate-500">
-              /.well-known/oauth-client.json
+              Manzanita Supply · /.well-known/oauth-client.json
             </div>
           </div>
         </div>

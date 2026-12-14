@@ -195,3 +195,55 @@ def test_spa_frontend_served_at_root(client: TestClient) -> None:
     fallback_res = client.get("/sessions")
     assert fallback_res.status_code == 200
     assert '<div id="root"></div>' in fallback_res.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(
+    not (POPPY_SDK_AVAILABLE and POPPY_MOCK_COMPANY_AVAILABLE),
+    reason="Requires poppy_sdk and poppy_mock_company",
+)
+async def test_openai_tool_calling_orchestrator_dispatches_poppy_tools() -> None:
+    """Verify OpenAIChatRunner dispatches real Poppy MCP search tool without leaking secrets."""
+    import types
+
+    from poppy_agent_web.llm import OpenAIChatRunner
+
+    app = create_app()
+    orch = app.state.poppy_orchestrator
+
+    calls = {"n": 0}
+
+    async def _fake_create(**kwargs: object) -> object:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            tc = types.SimpleNamespace(
+                id="call_1",
+                function=types.SimpleNamespace(
+                    name="search_catalog_mcp",
+                    arguments='{"company_id": "manzanita-supply", "query": "jacket"}',
+                ),
+            )
+            msg = types.SimpleNamespace(content=None, tool_calls=[tc])
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)])
+        # Ensure no raw bearer token or Poppy-Session JWT is ever sent to the model
+        serialized = str(kwargs.get("messages"))
+        assert "Poppy-Session" not in serialized
+        assert "eyJhbGci" not in serialized
+        msg = types.SimpleNamespace(
+            content="I found the Stormline Insulated Jacket via Manzanita Supply's MCP catalog.",
+            tool_calls=[],
+        )
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)])
+
+    fake_client = types.SimpleNamespace(
+        chat=types.SimpleNamespace(
+            completions=types.SimpleNamespace(create=_fake_create)
+        )
+    )
+    runner = OpenAIChatRunner(orch, client=fake_client)
+    replies = await runner.run_turn("Find me a warm jacket at Manzanita", "http://testserver")
+    assert len(replies) == 1
+    assert "OpenAI" in replies[0].author_name
+    assert "Stormline Insulated Jacket" in replies[0].text
+    assert replies[0].data_card is not None
+    assert replies[0].data_card["kind"] == "products"

@@ -128,6 +128,7 @@ export interface HealthStatus {
   status: string;
   protocol_version: string;
   orchestrator_mode: string;
+  llm_model?: string | null;
   poppy_sdk_installed: boolean;
   poppy_mock_company_installed: boolean;
   companies_discovered: number;
